@@ -1,23 +1,37 @@
-import logo from './logo.svg';
+import React, { useState } from 'react';
+import Products from './components/Products';
+import Dishes from './components/Dishes';
 import './App.css';
 
 function App() {
+  const [currentPage, setCurrentPage] = useState('products'); // 'products' or 'dishes'
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      <nav className="app-nav">
+        <div className="nav-container">
+          <h1 className="app-title">🍽️ Кулинарная система</h1>
+          <div className="nav-links">
+            <button
+              className={`nav-link ${currentPage === 'products' ? 'active' : ''}`}
+              onClick={() => setCurrentPage('products')}
+            >
+              📦 Продукты
+            </button>
+            <button
+              className={`nav-link ${currentPage === 'dishes' ? 'active' : ''}`}
+              onClick={() => setCurrentPage('dishes')}
+            >
+              🍲 Блюда
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <main className="app-main">
+        {currentPage === 'products' && <Products />}
+        {currentPage === 'dishes' && <Dishes />}
+      </main>
     </div>
   );
 }
