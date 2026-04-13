@@ -64,7 +64,7 @@ namespace Testing.Controllers
             if (!isValid)
             {
                 foreach (var vr in validationResults)
-                    ModelState.AddModelError(string.Join(",", vr.MemberNames), vr.ErrorMessage);
+                    ModelState.AddModelError(string.Join(",", vr.MemberNames), vr.ErrorMessage ?? string.Empty);
                 return BadRequest(ModelState);
             }
 
@@ -79,6 +79,28 @@ namespace Testing.Controllers
             var product = await _db.Products.FindAsync(id);
             if (product == null) return NotFound();
 
+            var linkedDishIds = await _db.DishProducts
+                .Where(dp => dp.ProductId == id)
+                .Select(dp => EF.Property<int?>(dp, "DishId"))
+                .Where(dishId => dishId.HasValue)
+                .Select(dishId => dishId!.Value)
+                .Distinct()
+                .ToListAsync();
+
+            if (linkedDishIds.Count > 0)
+            {
+                var dishNames = await _db.Dishes
+                    .Where(d => linkedDishIds.Contains(d.Id))
+                    .Select(d => d.Name)
+                    .ToListAsync();
+
+                return BadRequest(new
+                {
+                    message = "Продукт используется в блюдах и не может быть отредактирован.",
+                    dishNames
+                });
+            }
+
             product.Name = updated.Name;
             product.Photos = updated.Photos;
             product.Calories = updated.Calories;
@@ -89,7 +111,6 @@ namespace Testing.Controllers
             product.Category = updated.Category;
             product.Cooking = updated.Cooking;
             product.Flags = updated.Flags;
-            product.UpdatedAt = DateTime.UtcNow;
 
             // Валидация после обновления
             var validationResults = new List<ValidationResult>();
@@ -99,7 +120,7 @@ namespace Testing.Controllers
             if (!isValid)
             {
                 foreach (var vr in validationResults)
-                    ModelState.AddModelError(string.Join(",", vr.MemberNames), vr.ErrorMessage);
+                    ModelState.AddModelError(string.Join(",", vr.MemberNames), vr.ErrorMessage ?? string.Empty);
                 return BadRequest(ModelState);
             }
 
@@ -113,9 +134,42 @@ namespace Testing.Controllers
             var product = await _db.Products.FindAsync(id);
             if (product == null) return NotFound();
 
-            bool usedInDishes = await _db.Dishes.AnyAsync(d => d.Composition.Any(dp => dp.Product.Id == id));
-            if (usedInDishes)
-                return BadRequest("Продукт используется в блюдах и не может быть удалён.");
+            var links = await _db.DishProducts
+                .Where(dp => dp.ProductId == id)
+                .Select(dp => new
+                {
+                    Link = dp,
+                    DishId = EF.Property<int?>(dp, "DishId")
+                })
+                .ToListAsync();
+
+            if (links.Any(link => link.DishId.HasValue))
+            {
+                var dishIds = links
+                    .Where(link => link.DishId.HasValue)
+                    .Select(link => link.DishId!.Value)
+                    .Distinct()
+                    .ToList();
+
+                var dishNames = await _db.Dishes
+                    .Where(d => dishIds.Contains(d.Id))
+                    .Select(d => d.Name)
+                    .ToListAsync();
+
+                return BadRequest(new
+                {
+                    message = "Продукт используется в блюдах и не может быть удалён.",
+                    dishNames
+                });
+            }
+
+            var orphanLinks = links
+                .Where(link => !link.DishId.HasValue)
+                .Select(link => link.Link)
+                .ToList();
+
+            if (orphanLinks.Count > 0)
+                _db.DishProducts.RemoveRange(orphanLinks);
 
             _db.Products.Remove(product);
             await _db.SaveChangesAsync();

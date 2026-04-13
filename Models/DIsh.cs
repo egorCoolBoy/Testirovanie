@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Testing.Models
 {
@@ -25,7 +26,7 @@ namespace Testing.Models
         [Required]
         public int ProductId { get; set; }  // <-- теперь только ID продукта
 
-        public Product Product { get; set; } // навигационное свойство для EF
+        public Product? Product { get; set; } // навигационное свойство для EF
 
         [Required, Range(0.01, double.MaxValue)]
         public double Quantity { get; set; } // в граммах
@@ -63,7 +64,9 @@ namespace Testing.Models
 
         public DishFlags Flags { get; set; } = DishFlags.None;
 
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
         public DateTime? UpdatedAt { get; set; }
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

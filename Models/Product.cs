@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Testing.Models
 {
@@ -28,8 +29,8 @@ namespace Testing.Models
         public int Id { get; set; }
 
         [Required, MinLength(2)]
-        public string Name { get; set; }
-        public List<string> Photos { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public List<string> Photos { get; set; } = new();
 
         [Required, Range(0, 1000)]
         public double Calories { get; set; }
@@ -51,14 +52,23 @@ namespace Testing.Models
         [Required]
         public CookingRequirement Cooking { get; set; }
 
+        [JsonConverter(typeof(ProductFlagsJsonConverter))]
         public ProductFlags Flags { get; set; } = ProductFlags.None;
 
+    
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
         public DateTime? UpdatedAt { get; set; }
 
         // Проверка суммы БЖУ
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
+            // Допускаем полностью нулевые КБЖУ (например, вода).
+            if (Calories == 0 && Proteins == 0 && Fats == 0 && Carbs == 0)
+            {
+                yield break;
+            }
+
             double sum = Proteins + Fats + Carbs;
             if (sum > 100)
             {

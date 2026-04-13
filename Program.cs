@@ -2,12 +2,15 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 using Testing.Data;
+using Testing.Models;
+using Testing.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
+        options.JsonSerializerOptions.Converters.Add(new ProductFlagsJsonConverter());
         // Преобразуем enum в строки
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
@@ -17,6 +20,7 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddScoped<DishService>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
