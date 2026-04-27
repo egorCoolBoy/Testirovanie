@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using Testing.Data;
 using Testing.Models;
 using Testing.Services;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,7 +12,6 @@ builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.Converters.Add(new ProductFlagsJsonConverter());
-        // Преобразуем enum в строки
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 
@@ -31,6 +31,7 @@ builder.Services.AddCors(options =>
             .AllowAnyHeader();
     });
 });
+
 var app = builder.Build();
 app.UseCors("AllowAll");
 

@@ -32,16 +32,16 @@ namespace Testing.Models
         public string Name { get; set; } = string.Empty;
         public List<string> Photos { get; set; } = new();
 
-        [Required, Range(0, 1000)]
+        [Required, Range(0.0, 1000.0)]
         public double Calories { get; set; }
 
-        [Required, Range(0, 100)]
+        [Required, Range(0.0, 100.0)]
         public double Proteins { get; set; }
 
-        [Required, Range(0, 100)]
+        [Required, Range(0.0, 100.0)]
         public double Fats { get; set; }
 
-        [Required, Range(0, 100)]
+        [Required, Range(0.0, 100.0)]
         public double Carbs { get; set; }
 
         public string? Composition { get; set; }

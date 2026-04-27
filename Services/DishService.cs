@@ -53,7 +53,7 @@ namespace Testing.Services
             foreach (var ingredient in ingredients)
             {
                 if (ingredient.Quantity <= 0)
-                    throw new ArgumentException("Количество каждого продукта должно быть больше нуля");
+                    throw new ArgumentException("Граммовка каждого продукта должно быть больше нуля");
 
                 if (!products.TryGetValue(ingredient.ProductId, out var product))
                     throw new ArgumentException($"Продукт с ID {ingredient.ProductId} не найден");

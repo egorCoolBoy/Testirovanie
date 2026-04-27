@@ -39,6 +39,12 @@ namespace Testing.Controllers
                 query = query.Where(d => EF.Functions.ILike(d.Name, pattern));
             }
 
+            // _db.Dishes.RemoveRange(_db.Dishes);
+            // _db.DishProducts.RemoveRange(_db.DishProducts);
+            // _db.Products.RemoveRange(_db.Products);
+            
+            await _db.SaveChangesAsync();
+
             return await query
                 .Include(d => d.Composition)
                 .ThenInclude(dp => dp.Product)
@@ -72,6 +78,7 @@ namespace Testing.Controllers
             var products = await _db.Products
                 .Where(p => productIds.Contains(p.Id))
                 .ToDictionaryAsync(p => p.Id);
+                
 
             // Подтягиваем продукты из БД по ID
             foreach (var dp in dish.Composition)
@@ -82,12 +89,7 @@ namespace Testing.Controllers
                 dp.Product = product;
             }
 
-            var calculatedNutrition = DishService.AutoCalculateNutrition(ingredients, dish.PortionSize, products);
-            if (!HasManualNutrition(dish))
-            {
-                ApplyNutrition(dish, calculatedNutrition);
-            }
-
+            DishService.ApplyFlags(dish);
             _db.Dishes.Add(dish);
             await _db.SaveChangesAsync();
             return CreatedAtAction(nameof(Get), new { id = dish.Id }, dish);
@@ -143,11 +145,7 @@ namespace Testing.Controllers
                 });
             }
 
-            var calculatedNutrition = DishService.AutoCalculateNutrition(ingredients, updated.PortionSize, products);
-            if (!HasManualNutrition(updated))
-            {
-                ApplyNutrition(dish, calculatedNutrition);
-            }
+            DishService.ApplyFlags(dish);
 
             await _db.SaveChangesAsync();
             return NoContent();
